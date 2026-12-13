@@ -1,0 +1,29 @@
+{
+  "name": "ask-your-docs",
+  "version": "1.0.0",
+  "description": "Upload PDFs and ask questions. Answers include citations from the source documents. Built with TypeScript and the Claude API.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faclop/ask-your-docs.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/faclop/ask-your-docs/issues"
+  },
+  "homepage": "https://github.com/faclop/ask-your-docs#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "dotenv": "^18.0.10",
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

@@ -4,7 +4,8 @@
   "description": "Upload PDFs and ask questions. Answers include citations from the source documents. Built with TypeScript and the Claude API.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/server.ts"
   },
   "repository": {
     "type": "git",
@@ -19,9 +20,14 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "multer": "^2.5.0",
     "unpdf": "^3.1.0"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"

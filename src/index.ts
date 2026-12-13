@@ -1,13 +1,12 @@
-import "dotenv/config";
-import Anthropic from "@anthropic-ai/sdk";
+import { loadPdf } from "./loadPdf.js";
+import { chunkPages } from "./chunker.js";
+import { search } from "./search.js";
+import { ask } from "./ask.js";
 
-const client = new Anthropic();
+const question = process.argv[2] ?? "What is multi-head attention?";
 
-const response = await client.messages.create({
-  model: "claude-haiku-5-5",
-  max_tokens: 300,
-  messages: [{ role: "user", content: "Say hello in one short sentence." }],
-});
+const pages = await loadPdf("docs/attention.pdf");
+const chunks = chunkPages(pages);
+const relevant = search(chunks, question);
 
-const block = response.content[0];
-if (block.type === "text") console.log(block.text);
+console.log(await ask(question, relevant));

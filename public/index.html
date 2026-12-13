@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs Q&A Assistant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f4f6f8;
+      color: #1f2933;
+    }
+    .card {
+      max-width: 680px;
+      margin: 2.5rem auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+    .sub { margin: 0 0 1.5rem; color: #667085; }
+    section { margin-bottom: 1.5rem; }
+    .label { display: block; font-weight: 600; margin-bottom: .5rem; }
+    .row { display: flex; gap: .5rem; }
+    input[type=text] {
+      flex: 1;
+      padding: .65rem .8rem;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    input[type=file] { flex: 1; min-width: 0; }
+    input[type=text]:focus { outline: 2px solid #2563eb; border-color: transparent; }
+    button {
+      padding: .65rem 1.2rem;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #98a2b3; cursor: not-allowed; }
+    .status { margin: .5rem 0 0; font-size: .9rem; color: #475467; min-height: 1.2rem; }
+    .answer {
+      white-space: pre-wrap;
+      background: #f9fafb;
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      padding: 1rem;
+      min-height: 4rem;
+      line-height: 1.5;
+    }
+    @media (max-width: 520px) {
+      .card { margin: 0; border-radius: 0; padding: 1.25rem; }
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Ask your docs</h1>
+    <p class="sub">Upload a PDF and ask questions. Answers cite the page.</p>
+
+    <section>
+      <label class="label">1. Upload a PDF</label>
+      <div class="row">
+        <input type="file" id="file" accept="application/pdf">
+        <button id="upload">Upload</button>
+      </div>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section>
+      <label class="label" for="q">2. Ask a question</label>
+      <div class="row">
+        <input type="text" id="q" placeholder="e.g. What is multi-head attention?">
+        <button id="ask">Ask</button>
+      </div>
+    </section>
+
+    <section>
+      <div id="answer" class="answer"></div>
+    </section>
+  </main>
+  <script>
+    const fileInput = document.getElementById("file");
+    const uploadBtn = document.getElementById("upload");
+    const statusEl = document.getElementById("status");
+    const questionInput = document.getElementById("q");
+    const askBtn = document.getElementById("ask");
+    const answerEl = document.getElementById("answer");
+
+    uploadBtn.addEventListener("click", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        statusEl.textContent = "Choose a PDF first.";
+        return;
+      }
+      uploadBtn.disabled = true;
+      statusEl.textContent = "Uploading…";
+      try {
+        const body = new FormData();
+        body.append("pdf", file);
+        const res = await fetch("/upload", { method: "POST", body });
+        const data = await res.json();
+        statusEl.textContent = res.ok
+          ? `Ready: ${data.pages} pages, ${data.chunks} chunks.`
+          : data.error;
+      } catch {
+        statusEl.textContent = "Upload failed.";
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    askBtn.addEventListener("click", async () => {
+      const question = questionInput.value.trim();
+      if (!question) return;
+      askBtn.disabled = true;
+      answerEl.textContent = "Thinking…";
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json();
+        answerEl.textContent = res.ok ? data.answer : data.error;
+      } catch {
+        answerEl.textContent = "Request failed.";
+      } finally {
+        askBtn.disabled = false;
+      }
+    });
+
+    questionInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") askBtn.click();
+    });
+  </script>
+</body>
+</html>
